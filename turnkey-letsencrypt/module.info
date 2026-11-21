@@ -1,6 +1,6 @@
 name=turnkey-letsencrypt
-desc=Let's Encrypt
-longdesc=Manage Let's Encrypt certificates and automatic renewal.
+desc=Free HTTPS certificate
+longdesc=Get a free HTTPS certificate and manage automatic renewal.
 category=net
 version=1.0
 readonly=1

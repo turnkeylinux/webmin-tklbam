@@ -15,7 +15,7 @@ my %draft;
 my $may_configure = manage_allowed() && $status->{'configurable'};
 my $job = $status->{'job'} || {};
 if ($post) {
-    error('Choose an action on the Let’s Encrypt page.')
+    error('Choose an action on the certificate page.')
         unless $action =~ /\A(?:start|review|edit|renewal)\z/;
     if ($action eq 'renewal') {
         error('Choose whether to turn automatic renewal on or off.')
@@ -77,7 +77,7 @@ if (!%draft) {
     %draft = ('primary' => shift(@configured) // '', 'additional' => join("\n", @configured),
               'challenge' => $status->{'challenge'} || 'http-01', 'provider' => $status->{'provider'} || '');
 }
-view_page("Let's Encrypt");
+view_page('Free HTTPS certificate');
 print '<div data-certificate-draft-key="', e(turnkey_path('certificate-draft')), '">';
 message('You have permission to view these settings only.', 0) unless manage_allowed();
 
@@ -97,7 +97,7 @@ if ($unavailable) {
             e(webmin_path(certificate_route())), '">';
         print ui_subheading('Certificate setup in progress');
         print '<p id="turnkey-job-message">', e($job->{'message'}), '</p>';
-        print '<p>Webmin may briefly disconnect while it reloads. Keep this tab open or return to Let’s Encrypt to check the result.</p>';
+        print '<p>Webmin may briefly disconnect while it reloads. Keep this tab open or return to the certificate page to check the result.</p>';
         print '</div>';
         button_link(webmin_path(certificate_route()), 'Check again');
     } else {
@@ -115,7 +115,7 @@ if ($unavailable) {
                 request_form(\%draft, $status, $draft_retry ? 'restore' : 'server');
             } else {
                 button_link(webmin_path(certificate_route('?step=request')),
-                    $status->{'managed'} ? 'Replace certificate' : "Get a Let's Encrypt certificate", 1);
+                    $status->{'managed'} ? 'Replace certificate' : 'Get a free HTTPS certificate', 1);
             }
         }
     }
@@ -155,13 +155,13 @@ sub requested_domains {
 
 sub display_certificate {
     my ($state) = @_;
-    print ui_subheading('Current TurnKey certificate');
+    print ui_subheading('Current HTTPS certificate');
     my @names = @{$state->{'domains'} || []};
     if (@names || $state->{'expires'}) {
         print '<dl><dt>Hostnames</dt><dd>', e(join(', ', @names) || 'Unavailable'), '</dd>';
         my ($expiry, $date) = expiry_status($state->{'expires'});
         print '<dt>', e($expiry || 'Expiry'), '</dt><dd>', e($date || 'Unavailable'), '</dd>';
-        print '<dt>Management</dt><dd>', $state->{'managed'} ? "Let's Encrypt" : 'Server certificate', '</dd></dl>';
+        print '</dl>';
         my ($primary) = grep { /\A[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z0-9]+\z/ } @names;
         button_link("https://$primary/", 'Open the site over HTTPS', 0, 1)
             if $primary && $state->{'managed'} && !$state->{'staging'} && $step ne 'review';
@@ -176,7 +176,7 @@ sub display_renewal {
     print ui_subheading('Automatic renewal');
     print '<p>', ($state->{'renewal_enabled'} ? 'On' : 'Off'), '</p>';
     if (!$state->{'renewal_available'} && $state->{'configurable'}) {
-        print '<p>Install a valid Let’s Encrypt certificate to change automatic renewal here.</p>';
+        print '<p>Install a certificate to turn on automatic renewal.</p>';
     } elsif (manage_allowed() && $state->{'renewal_available'}) {
         action_form(webmin_path(certificate_route()), 'renewal',
             $state->{'renewal_enabled'} ? 'Turn off automatic renewal' : 'Turn on automatic renewal',
@@ -186,7 +186,7 @@ sub display_renewal {
 
 sub request_form {
     my ($data, $state, $draft_mode) = @_;
-    print ui_subheading($state->{'managed'} ? 'Replace the certificate' : "Get a Let's Encrypt certificate");
+    print ui_subheading($state->{'managed'} ? 'Replace the certificate' : 'Get a free HTTPS certificate');
     print ui_form_start(webmin_path(certificate_route()), 'post', undef,
         'id="turnkey-certificate-request" data-draft-mode="' . $draft_mode . '"');
     print hidden('action', 'review');
@@ -217,7 +217,7 @@ sub review_request {
     print '<dl><dt>Hostnames</dt><dd>', e(join(', ', @$domains)), '</dd><dt>Validation</dt><dd>',
         $dns ? 'DNS using ' . e($provider->{'label'}) : 'HTTP on public port 80', '</dd></dl>';
     print '<p>HTTP validation can briefly stop the app’s web server.</p>' unless $dns;
-    print '<p>Webmin may briefly disconnect when the certificate is installed. Return to Let’s Encrypt to check the result.</p>';
+    print '<p>Webmin may briefly disconnect when the certificate is installed. Return to the certificate page to check the result.</p>';
     if ($dns && $state->{'dns_setup_needed'}) {
         print '<p>The server installs the DNS validation tool on its first DNS request. That can take a few minutes.</p>';
     }

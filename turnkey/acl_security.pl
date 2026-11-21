@@ -4,7 +4,7 @@ our %in;
 
 sub acl_security_form {
     my ($acl) = @_;
-    print ui_table_row("Can manage Hub services and Let's Encrypt?",
+    print ui_table_row("Can manage Hub services and HTTPS certificates?",
         ui_yesno_radio('manage', ($acl->{'manage'} || '') eq '1'));
 }
 

@@ -24,6 +24,6 @@ Depends:
  webmin,
  inithooks (>= 2.3.11),
  confconsole (>= 2.2.8)
-Description: Webmin modules - Hub Services and Let’s Encrypt
+Description: Webmin modules - Hub Services and HTTPS certificates
  Native Webmin interface for the TurnKey Hub connection, app email
- delivery and TurnKey Let's Encrypt certificates.
+ delivery and free HTTPS certificates from Let's Encrypt.

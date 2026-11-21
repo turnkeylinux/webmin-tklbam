@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+branding_dir=$(dirname -- "$0")
+theme_dir=/etc/webmin/authentic-theme
+temporary=
+trap '[ -z "$temporary" ] || rm -f -- "$temporary"' EXIT
+trap 'exit 1' HUP INT TERM
+
+replace_factory_logo() {
+    name=$1
+    stock_hash=$2
+    target=$theme_dir/$name
+    [ -f "$target" ] && [ ! -L "$target" ] || return 0
+    printf '%s  %s\n' "$stock_hash" "$target" | sha256sum -c --status || return 0
+
+    temporary=$(mktemp "$theme_dir/.turnkey-logo.XXXXXX")
+    install -m 0644 -- "$branding_dir/$name" "$temporary"
+    mv -fT -- "$temporary" "$target"
+    temporary=
+}
+
+# Replace only the stock TurnKey images. Authentic also uses these paths for
+# administrator uploads, and a missing image can be an intentional choice.
+replace_factory_logo logo.png 5fea423c12b3bc0e6633aa45d12c76eb370927c17992debb85ff0f5f193525f0
+replace_factory_logo logo_welcome.png 93c5eac75b4496e4d1e172cbe1968275e32c3d8838e01b973b249767f9178b99

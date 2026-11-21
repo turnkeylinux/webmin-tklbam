@@ -1,0 +1,17 @@
+/* TurnKey sign-in logo layout */
+/* Authentic embeds the PNG inline. Its Title chunk marks the stock lockup. */
+form.form-signin:has(> .__logo_welcome > img[src^="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAADvCAYAAAA9xL3lAAAAI3RFWHRUaXRsZQBUdXJuS2V5IFdl"]):has(> .img-title[alt="Webmin"][src^="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB2aWV3Qm94PSIwIDAgMzMzIDYx"]) {
+    > :is(.img-title, .form-signin-heading) {
+        display: none;
+    }
+
+    > .__logo_welcome::before {
+        content: "TurnKey";
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+        white-space: nowrap;
+    }
+}

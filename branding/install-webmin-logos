@@ -9,10 +9,13 @@ trap 'exit 1' HUP INT TERM
 
 replace_factory_logo() {
     name=$1
-    stock_hash=$2
     target=$theme_dir/$name
     [ -f "$target" ] && [ ! -L "$target" ] || return 0
-    printf '%s  %s\n' "$stock_hash" "$target" | sha256sum -c --status || return 0
+    hash=$(sha256sum -- "$target") || return 0
+    case ${hash%% *} in
+        "$2"|"$3") ;;
+        *) return 0 ;;
+    esac
 
     temporary=$(mktemp "$theme_dir/.turnkey-logo.XXXXXX")
     install -m 0644 -- "$branding_dir/$name" "$temporary"
@@ -22,18 +25,25 @@ replace_factory_logo() {
 
 # Replace only the stock TurnKey images. Authentic also uses these paths for
 # administrator uploads, and a missing image can be an intentional choice.
-replace_factory_logo logo.png 5fea423c12b3bc0e6633aa45d12c76eb370927c17992debb85ff0f5f193525f0
-replace_factory_logo logo_welcome.png 93c5eac75b4496e4d1e172cbe1968275e32c3d8838e01b973b249767f9178b99
+replace_factory_logo logo.png \
+    5fea423c12b3bc0e6633aa45d12c76eb370927c17992debb85ff0f5f193525f0 \
+    66f903404fc85ed141c44979bf6366f2bd2d10e65edc18ac15be4e9cc3b27b88
+replace_factory_logo logo_welcome.png \
+    93c5eac75b4496e4d1e172cbe1968275e32c3d8838e01b973b249767f9178b99 \
+    e2c1da47c963b82bfd30f82be6e83bddf110f847cd7bc6d4e44c894e537e7afd
 
 # Authentic loads a single administrator stylesheet. Add the logo rule once
 # and retain any existing rules, including local overrides.
 install_logo_layout() {
+    image=$1
+    stylesheet=$2
+    marker=$3
     target=$theme_dir/styles.css
-    [ ! -L "$theme_dir/logo.png" ] && cmp -s "$branding_dir/logo.png" "$theme_dir/logo.png" || return 0
+    [ ! -L "$theme_dir/$image" ] && cmp -s "$branding_dir/$image" "$theme_dir/$image" || return 0
     [ ! -L "$target" ] || return 0
     if [ -e "$target" ]; then
         [ -f "$target" ] || return 0
-        if grep -Fxq '/* TurnKey sidebar logo layout */' "$target"; then
+        if grep -Fxq "$marker" "$target"; then
             return 0
         fi
     fi
@@ -45,9 +55,10 @@ install_logo_layout() {
         chmod 0644 "$temporary"
     fi
     printf '\n' >> "$temporary"
-    cat -- "$branding_dir/sidebar-logo.css" >> "$temporary"
+    cat -- "$branding_dir/$stylesheet" >> "$temporary"
     mv -fT -- "$temporary" "$target"
     temporary=
 }
 
-install_logo_layout
+install_logo_layout logo.png sidebar-logo.css '/* TurnKey sidebar logo layout */'
+install_logo_layout logo_welcome.png login-logo.css '/* TurnKey sign-in logo layout */'

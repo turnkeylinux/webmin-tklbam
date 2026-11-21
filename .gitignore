@@ -2,3 +2,4 @@ research
 build
 debian/changelog
 debian/webmin-tklbam
+/*.wbm.gz

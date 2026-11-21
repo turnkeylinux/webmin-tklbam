@@ -16,3 +16,14 @@ Pre-Depends:
 Description: Webmin module - TKLBAM (Backup and Migration)
  Full Webmin interface to TKLBAM. Initialize, configure,
  backup and restore.
+
+Package: webmin-turnkey
+Architecture: all
+Depends:
+ ${misc:Depends},
+ webmin,
+ inithooks (>= 2.3.11),
+ confconsole (>= 2.2.8)
+Description: Webmin module - TurnKey server settings
+ Native Webmin interface for the TurnKey Hub connection, app email
+ delivery and TurnKey Let's Encrypt certificates.

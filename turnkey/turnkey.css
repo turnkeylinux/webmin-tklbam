@@ -1,0 +1,7 @@
+@media (max-width: 767px) {
+    /* Keep the first section clear of Authentic's fixed menu controls. */
+    .turnkey-page { padding-top: 1.5rem; }
+}
+.turnkey-page .alert { max-width: 56rem; }
+.turnkey-page dd { overflow-wrap: anywhere; }
+.turnkey-page details { max-width: 42rem; margin-bottom: .5rem; }

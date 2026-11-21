@@ -8,7 +8,8 @@ redirect('') if is_initialized();
 
 my ($status, $failure);
 if (has_command('turnkey-hub')) {
-    eval { $status = hub_command('status --local'); };
+    my $command = foreign_installed('turnkey') ? 'status --local --read-only' : 'status --local';
+    eval { $status = hub_command($command); };
 } else {
     $status = { connection_status => 'legacy' };
 }
@@ -24,6 +25,9 @@ if ($failure) {
     print '<label>' . text('init_legacy_key') . ' ' . ui_textbox('apikey', '', 20) . '</label> ';
     print ui_submit(text('init_button'));
     print ui_form_end();
+} elsif (($status->{connection_status} || '') ne 'linked' && foreign_available('turnkey')) {
+    print '<p>' . text('init_turnkey_connect_desc') . '</p>';
+    print text('init_turnkey_connect_link', html_escape(get_webprefix() || ''));
 } elsif (($status->{connection_status} || '') ne 'linked') {
     print '<p>' . text('init_connect_desc') . '</p>';
     print ui_form_start('connect.cgi', 'post', undef, 'id="hub-connect-form"');

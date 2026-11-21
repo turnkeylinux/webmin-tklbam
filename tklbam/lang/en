@@ -1,6 +1,8 @@
 init_title=Set up backups
 init_setup_title=Set up TKLBAM backups
 init_connect_title=Connect this server to TurnKey Hub
+init_turnkey_connect_desc=Connect this server to TurnKey Hub to set up backups. You can return here after approval.
+init_turnkey_connect_link=<p><a href="$1/turnkey/hub.cgi?return=backup" class="btn btn-primary">Connect to TurnKey Hub</a></p>
 init_connect_desc=Connect this server to automatically configure backups for this app. Approve the connection in the new Hub tab, then return here.
 init_legacy_desc=Enter the API key from your <a href="https://hub.turnkeylinux.org/profile/" target="_blank" rel="noopener noreferrer">Hub account profile</a>.
 init_legacy_key=API key

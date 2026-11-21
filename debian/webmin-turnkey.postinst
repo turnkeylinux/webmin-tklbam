@@ -7,6 +7,7 @@ if [ "$1" = configure ]; then
     test -f /usr/share/webmin/turnkey/module.info
     PERL5LIB=/usr/share/webmin perl /usr/share/webmin/module-archives/install-turnkey-letsencrypt.pl
     test -f /usr/share/webmin/turnkey-letsencrypt/module.info
+    /usr/share/webmin-turnkey/branding/install-webmin-logos
 fi
 
 #DEBHELPER#

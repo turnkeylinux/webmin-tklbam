@@ -100,7 +100,7 @@
         }
 
         const certJob = document.getElementById('turnkey-certificate-job');
-        const draftKey = window.location.pathname.replace(/[^/]*$/, '') + 'certificate-draft';
+        const draftKey = document.querySelector('[data-certificate-draft-key]')?.dataset.certificateDraftKey;
         if (document.getElementById('turnkey-certificate-installed')) {
             try { sessionStorage.removeItem(draftKey); } catch (ignored) {}
         }

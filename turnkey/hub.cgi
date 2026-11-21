@@ -88,8 +88,11 @@ my $can_manage = manage_allowed();
 my $linked = ($state->{'connection_status'} || '') eq 'linked';
 my $reconnect = !$post && ($in{'reconnect'} || '') eq '1';
 
-view_page('Hub connection');
-message($message || $notices{$notice}, $problem || $notice =~ /^(?:expired|denied|replaced)$/);
+my $email_feedback = ($action eq 'test-email' || $notice eq 'queued') && $can_manage && mail_ready($state);
+view_page('Hub Services');
+print '<div class="hub-services">';
+message($message || $notices{$notice}, $problem || $notice =~ /^(?:expired|denied|replaced)$/)
+    unless $email_feedback;
 message('You have permission to view these settings only.', 0) unless $can_manage;
 if ($cannot_read) {
     message('Hub connection status is unavailable. Update the TurnKey Hub tools on this server, then reload this page.', 1);
@@ -114,13 +117,21 @@ if ($cannot_read) {
     button_link($back ? "$page?return=backup" : $page, 'Back to Hub connection');
 } elsif (!$linked) {
     print ui_subheading('Not connected');
-    print '<p>Connect this server to use Hub services such as app email delivery and backups.</p>';
+    print '<p>Connect this server to use a Hub-managed hostname, app email delivery, and backups.</p>';
     action_form($page, 'start', ($notice =~ /^(?:expired|denied)$/ ? 'Start a new connection' : 'Connect to TurnKey Hub'),
                 \%back, 1) if $can_manage;
 } else {
-    print ui_subheading(connection_state($state) eq 'Reconnect needed' ? 'Reconnect needed' : 'Connected to TurnKey Hub');
-    print '<dl><dt>App email delivery</dt><dd>', e(mail_state($state)), '</dd>';
-    print '<dt>Backups</dt><dd>', e(backup_state($state) || 'Status unavailable'), '</dd></dl>';
+    print '<div class="hub-summary"><strong>',
+        e(connection_state($state) eq 'Reconnect needed' ? 'Reconnect needed' : 'Connected to TurnKey Hub'),
+        '</strong>';
+    my $backup = backup_state($state);
+    print '<span class="text-muted">Backups: ', e($backup), '</span>' if $backup;
+    print '</div>';
+    my $dns = ($state->{'services'} || {})->{'dns'} || {};
+    if ($dns->{'enabled'} && $dns->{'hostname'}) {
+        print '<dl class="hub-hostname"><dt>Hostname</dt><dd>', e($dns->{'hostname'}),
+            ' <a href="https://hub.turnkeylinux.org/domains/tklapp.com/list/" target="_blank" rel="noopener noreferrer">Manage DNS in Hub</a></dd></dl>';
+    }
     if ($state->{'setup_pending'}) {
         print '<p role="status" id="turnkey-provisioning" data-endpoint="', e(turnkey_path('status.cgi?section=hub')),
             '">Hub services are still being configured. This page checks for progress automatically.</p>';
@@ -131,25 +142,37 @@ if ($cannot_read) {
         button_link(webmin_path('/tklbam/'), 'Return to backup setup', 1);
     }
 
-    if ($can_manage) {
-        if (mail_ready($state)) {
-            print ui_subheading('Test app email delivery');
-            print ui_form_start($page, 'post'), hidden('action', 'test-email');
-            print hidden('return', 'backup') if $back;
-            print ui_table_start();
-            print ui_table_row('<label for="recipient">Recipient email address</label>',
-                '<input class="ui_textbox form-control" name="recipient" id="recipient" type="email" maxlength="254" size="35" value="' . e($recipient) . '">');
-            print ui_table_end(), ui_form_end([[undef, 'Send test email']]);
-        } elsif (!$state->{'setup_pending'} && mail_state($state) ne 'Disabled in the Hub'
-            && ($state->{'status'} || '') ne 'revoked') {
-            action_form($page, 'use-email', 'Use Hub email', \%back);
-        }
-        action_form($page, 'refresh', 'Refresh status', \%back);
-        button_link($page . '?' . $return . 'reconnect=1', 'Reconnect to Hub');
+    print '<section class="hub-mail" aria-label="App email delivery">';
+    print '<div class="hub-mail-heading">', ui_subheading('App email delivery'),
+        '<span class="text-muted">', e(mail_state($state)), '</span></div>';
+    if ($can_manage && mail_ready($state)) {
+        print ui_form_start($page, 'post'), hidden('action', 'test-email');
+        print hidden('return', 'backup') if $back;
+        print '<label for="recipient">Recipient email address</label>';
+        print '<div class="hub-mail-controls">',
+            '<input class="ui_textbox form-control" name="recipient" id="recipient" type="email" autocomplete="email" maxlength="254" value="',
+            e($recipient), '">',
+            '<button type="submit" class="btn btn-', ($back ? 'default' : 'primary'), '">Send test email</button></div>';
+        print '<div class="hub-mail-feedback">';
+        message($message || $notices{$notice}, $problem) if $email_feedback;
+        print '</div>', ui_form_end();
+    } elsif ($can_manage && !$state->{'setup_pending'} && mail_state($state) ne 'Disabled in the Hub'
+        && ($state->{'status'} || '') ne 'revoked') {
+        action_form($page, 'use-email', 'Use Hub email', \%back);
     }
-    button_link('https://hub.turnkeylinux.org/', 'Manage services in TurnKey Hub', 0, 1);
+    print '</section>';
+    print '<div class="hub-account-actions">';
+    if ($can_manage) {
+        print ui_form_start($page, 'post'), hidden('action', 'refresh');
+        print hidden('return', 'backup') if $back;
+        print '<button type="submit" class="btn btn-link">Refresh status</button>', ui_form_end();
+        print '<a class="btn btn-link" href="', e($page . '?' . $return . 'reconnect=1'), '">Reconnect</a>';
+    }
+    print '<a class="btn btn-link" href="https://hub.turnkeylinux.org/" target="_blank" rel="noopener noreferrer">Manage in TurnKey Hub</a></div>';
+
 }
 if ($back && !$linked) {
     button_link(webmin_path('/tklbam/'), 'Return to backup setup');
 }
+print '</div>';
 turnkey_footer();

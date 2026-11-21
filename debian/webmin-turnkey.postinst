@@ -5,6 +5,8 @@ if [ "$1" = configure ]; then
     cd /usr/share/webmin
     PERL5LIB=/usr/share/webmin ./install-module.pl module-archives/turnkey.wbm.gz
     test -f /usr/share/webmin/turnkey/module.info
+    PERL5LIB=/usr/share/webmin perl /usr/share/webmin/module-archives/install-turnkey-letsencrypt.pl
+    test -f /usr/share/webmin/turnkey-letsencrypt/module.info
 fi
 
 #DEBHELPER#

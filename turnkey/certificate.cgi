@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use JSON::PP ();
 our %in;
+our $certificate_entry;
 require 'turnkey-lib.pl';
 
 my $post = read_input();
@@ -14,7 +15,7 @@ my %draft;
 my $may_configure = manage_allowed() && $status->{'configurable'};
 my $job = $status->{'job'} || {};
 if ($post) {
-    error('Choose an action on the HTTPS certificates page.')
+    error('Choose an action on the Let’s Encrypt page.')
         unless $action =~ /\A(?:start|review|edit|renewal)\z/;
     if ($action eq 'renewal') {
         error('Choose whether to turn automatic renewal on or off.')
@@ -23,7 +24,7 @@ if ($post) {
             enabled => ($in{'enabled'} eq 'on' ? JSON::PP::true : JSON::PP::false),
         });
         if (!$failed) {
-            redirect('/turnkey/certificate.cgi?renewal=updated');
+            redirect(certificate_route('?renewal=updated'));
             exit;
         }
         ($message, $problem) = ($result->{'error'} || 'Could not change automatic renewal. Check the server and try again.', 1);
@@ -62,7 +63,7 @@ if ($post) {
                     $step = 'review';
                     ($message, $problem) = ($result->{'error'} || 'Could not start certificate setup. Check the server and try again.', 1);
                 } else {
-                    redirect('/turnkey/certificate.cgi');
+                    redirect(certificate_route());
                     exit;
                 }
             }
@@ -76,7 +77,8 @@ if (!%draft) {
     %draft = ('primary' => shift(@configured) // '', 'additional' => join("\n", @configured),
               'challenge' => $status->{'challenge'} || 'http-01', 'provider' => $status->{'provider'} || '');
 }
-view_page('HTTPS certificates');
+view_page("Let's Encrypt");
+print '<div data-certificate-draft-key="', e(turnkey_path('certificate-draft')), '">';
 message('You have permission to view these settings only.', 0) unless manage_allowed();
 
 if ($unavailable) {
@@ -92,12 +94,12 @@ if ($unavailable) {
     if ($job_state eq 'running') {
         print '<div id="turnkey-certificate-job" role="status" aria-live="polite" data-endpoint="',
             e(turnkey_path('status.cgi?section=certificate')), '" data-return="',
-            e(turnkey_path('certificate.cgi')), '">';
+            e(webmin_path(certificate_route())), '">';
         print ui_subheading('Certificate setup in progress');
         print '<p id="turnkey-job-message">', e($job->{'message'}), '</p>';
-        print '<p>Webmin may briefly disconnect while it reloads. Keep this tab open or return to HTTPS certificates to check the result.</p>';
+        print '<p>Webmin may briefly disconnect while it reloads. Keep this tab open or return to Let’s Encrypt to check the result.</p>';
         print '</div>';
-        button_link(turnkey_path('certificate.cgi'), 'Check again');
+        button_link(webmin_path(certificate_route()), 'Check again');
     } else {
         if (!$step && ($job_state eq 'failed' || $job_state eq 'succeeded')) {
             print '<span id="turnkey-certificate-installed" hidden></span>' if $job_state eq 'succeeded';
@@ -112,13 +114,14 @@ if ($unavailable) {
             } elsif ($step eq 'request' || $draft_retry) {
                 request_form(\%draft, $status, $draft_retry ? 'restore' : 'server');
             } else {
-                button_link(turnkey_path('certificate.cgi?step=request'),
+                button_link(webmin_path(certificate_route('?step=request')),
                     $status->{'managed'} ? 'Replace certificate' : "Get a Let's Encrypt certificate", 1);
             }
         }
     }
     turnkey_javascript();
 }
+print '</div>';
 turnkey_footer();
 
 sub valid_provider_field {
@@ -175,7 +178,7 @@ sub display_renewal {
     if (!$state->{'renewal_available'} && $state->{'configurable'}) {
         print '<p>Install a valid Let’s Encrypt certificate to change automatic renewal here.</p>';
     } elsif (manage_allowed() && $state->{'renewal_available'}) {
-        action_form(turnkey_path('certificate.cgi'), 'renewal',
+        action_form(webmin_path(certificate_route()), 'renewal',
             $state->{'renewal_enabled'} ? 'Turn off automatic renewal' : 'Turn on automatic renewal',
             {'enabled' => $state->{'renewal_enabled'} ? 'off' : 'on'});
     }
@@ -184,7 +187,7 @@ sub display_renewal {
 sub request_form {
     my ($data, $state, $draft_mode) = @_;
     print ui_subheading($state->{'managed'} ? 'Replace the certificate' : "Get a Let's Encrypt certificate");
-    print ui_form_start(turnkey_path('certificate.cgi'), 'post', undef,
+    print ui_form_start(webmin_path(certificate_route()), 'post', undef,
         'id="turnkey-certificate-request" data-draft-mode="' . $draft_mode . '"');
     print hidden('action', 'review');
     print ui_table_start();
@@ -214,11 +217,11 @@ sub review_request {
     print '<dl><dt>Hostnames</dt><dd>', e(join(', ', @$domains)), '</dd><dt>Validation</dt><dd>',
         $dns ? 'DNS using ' . e($provider->{'label'}) : 'HTTP on public port 80', '</dd></dl>';
     print '<p>HTTP validation can briefly stop the app’s web server.</p>' unless $dns;
-    print '<p>Webmin may briefly disconnect when the certificate is installed. Return to HTTPS certificates to check the result.</p>';
+    print '<p>Webmin may briefly disconnect when the certificate is installed. Return to Let’s Encrypt to check the result.</p>';
     if ($dns && $state->{'dns_setup_needed'}) {
         print '<p>The server installs the DNS validation tool on its first DNS request. That can take a few minutes.</p>';
     }
-    print ui_form_start(turnkey_path('certificate.cgi'), 'post', undef, 'id="turnkey-certificate-confirm"');
+    print ui_form_start(webmin_path(certificate_route()), 'post', undef, 'id="turnkey-certificate-confirm"');
     for my $key ('primary', 'additional', 'challenge', 'provider') {
         print hidden($key, $data->{$key});
     }
@@ -241,3 +244,11 @@ sub review_request {
     print '<button class="btn btn-default" name="action" value="edit" type="submit">Edit request</button></p>';
     print ui_form_end();
 }
+
+sub certificate_route {
+    my ($query) = @_;
+    my $page = $certificate_entry // '/turnkey/certificate.cgi';
+    return $page . ($query // '');
+}
+
+1;

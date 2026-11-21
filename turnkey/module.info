@@ -1,6 +1,6 @@
 name=turnkey
-desc=TurnKey
-longdesc=Connect to TurnKey Hub, manage HTTPS certificates, and access backups.
+desc=Hub Services
+longdesc=Connect to TurnKey Hub and check its services.
 category=system
 version=1.0
 icon=images/icon.svg

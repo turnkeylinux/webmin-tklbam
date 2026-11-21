@@ -5,3 +5,76 @@
 .turnkey-page .alert { max-width: 56rem; }
 .turnkey-page dd { overflow-wrap: anywhere; }
 .turnkey-page details { max-width: 42rem; margin-bottom: .5rem; }
+
+.hub-services {
+    max-width: 40rem;
+}
+.hub-services .hub-summary {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .35rem 1.25rem;
+    margin-bottom: .75rem;
+}
+.hub-services .hub-summary strong {
+    font-size: 1.125rem;
+}
+.hub-services .hub-hostname {
+    margin: 0 0 1rem;
+}
+.hub-services .hub-hostname dt {
+    font-weight: 600;
+}
+.hub-services .hub-hostname dd {
+    margin: 0;
+}
+.hub-services .hub-hostname a {
+    display: inline-block;
+    margin-left: .5rem;
+}
+.hub-services .hub-mail {
+    margin-top: 1.5rem;
+}
+.hub-services .hub-mail-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .25rem .9rem;
+    margin-bottom: .65rem;
+}
+.hub-services .hub-mail-heading h3 {
+    margin: 0;
+}
+.hub-services .hub-mail-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .65rem;
+}
+.hub-services .hub-mail-controls input {
+    flex: 0 1 25rem;
+    width: min(100%, 25rem);
+    min-width: 0;
+}
+.hub-services .hub-mail-feedback:not(:empty) {
+    margin-top: .75rem;
+}
+.hub-services .hub-account-actions {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .4rem 1rem;
+    margin: 1.5rem 0 .15rem;
+}
+.hub-services .hub-account-actions form,
+.hub-services .hub-mail form {
+    margin: 0;
+}
+.hub-services .hub-account-actions .btn-link {
+    padding: .2rem 0;
+    white-space: normal;
+}
+.hub-services .hub-mail-controls input,
+.hub-services .hub-mail-controls button {
+    min-height: 2.4rem;
+}

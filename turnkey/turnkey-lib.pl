@@ -24,12 +24,12 @@ sub view_page {
 }
 
 sub manage_allowed {
-    my %acl = get_module_acl();
+    my %acl = get_module_acl(undef, 'turnkey');
     return ($acl{'manage'} || '') eq '1' && !is_readonly_mode();
 }
 
 sub require_post {
-    error('Submit this action from its TurnKey settings page.') unless ($ENV{'REQUEST_METHOD'} || '') eq 'POST';
+    error('Submit this action from its Webmin page.') unless ($ENV{'REQUEST_METHOD'} || '') eq 'POST';
     error('You have permission to view these settings only.') unless manage_allowed();
     # Require the browser to have submitted from this Webmin origin, even on
     # installations which have disabled Webmin's general referer checks.
@@ -38,7 +38,7 @@ sub require_post {
     my $referer = $ENV{'HTTP_REFERER'} || '';
     my $scheme = lc($ENV{'HTTPS'} || '') =~ /\A(?:on|1)\z/ ? 'https' : 'http';
     my $site = "$scheme://$host";
-    error('Open the TurnKey settings page and submit the action again.')
+    error('Open this page in Webmin and submit the action again.')
         if !$host || ($origin ? lc($origin) ne lc($site) : $referer !~ m{^\Q$site\E/}i)
         || ($ENV{'HTTP_SEC_FETCH_SITE'} || '') =~ /^(?:same-site|cross-site)$/;
 }
@@ -49,7 +49,7 @@ sub read_input {
     # separately so only a form body can nominate a mutation.
     my %query;
     ReadParse(\%query, 'GET');
-    error('Submit this action from its TurnKey settings page.') if exists($query{'action'});
+    error('Submit this action from its Webmin page.') if exists($query{'action'});
     if (($ENV{'REQUEST_METHOD'} || '') eq 'POST') {
         local $ENV{'QUERY_STRING'} = '';
         ReadParse();
@@ -142,11 +142,7 @@ sub message {
 
 sub turnkey_footer {
     print '</div>';
-    if ($_[0]) {
-        ui_print_footer('/', 'Webmin');
-    } else {
-        ui_print_footer(turnkey_path(''), 'TurnKey settings');
-    }
+    ui_print_footer('/', 'Webmin');
 }
 
 sub connection_state {

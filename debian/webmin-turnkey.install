@@ -1,1 +1,3 @@
 turnkey.wbm.gz usr/share/webmin/module-archives/
+turnkey-letsencrypt.wbm.gz usr/share/webmin/module-archives/
+debian/install-turnkey-letsencrypt.pl usr/share/webmin/module-archives/

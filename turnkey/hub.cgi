@@ -121,12 +121,9 @@ if ($cannot_read) {
     action_form($page, 'start', ($notice =~ /^(?:expired|denied)$/ ? 'Start a new connection' : 'Connect to TurnKey Hub'),
                 \%back, 1) if $can_manage;
 } else {
-    print '<div class="hub-summary"><strong>',
+    print '<p class="hub-summary"><strong>',
         e(connection_state($state) eq 'Reconnect needed' ? 'Reconnect needed' : 'Connected to TurnKey Hub'),
-        '</strong>';
-    my $backup = backup_state($state);
-    print '<span class="text-muted">Backups: ', e($backup), '</span>' if $backup;
-    print '</div>';
+        '</strong></p>';
     my $dns = ($state->{'services'} || {})->{'dns'} || {};
     if ($dns->{'enabled'} && $dns->{'hostname'}) {
         print '<dl class="hub-hostname"><dt>Hostname</dt><dd>', e($dns->{'hostname'}),

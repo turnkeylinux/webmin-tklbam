@@ -10,10 +10,6 @@
     max-width: 40rem;
 }
 .hub-services .hub-summary {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: .35rem 1.25rem;
     margin-bottom: .75rem;
 }
 .hub-services .hub-summary strong {

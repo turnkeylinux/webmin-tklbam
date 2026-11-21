@@ -171,15 +171,6 @@ sub mail_state {
     return 'Not configured';
 }
 
-sub backup_state {
-    my ($state) = @_;
-    my $service = ($state->{'services'} || {})->{'backup'} || {};
-    my %labels = ('active' => 'Access granted', 'ready' => 'Access granted',
-                  'disabled' => 'Disabled in the Hub', 'setup_required' => 'Setup needed',
-                  'secret_required' => 'Setup needed', 'aws_required' => 'AWS storage needed');
-    return $labels{$service->{'status'} || ''} || '';
-}
-
 sub expiry_status {
     my ($iso) = @_;
     return ('', '') unless ($iso || '') =~

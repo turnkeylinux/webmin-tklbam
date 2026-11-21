@@ -1,0 +1,18 @@
+/* TurnKey sidebar logo layout */
+#sidebar:has(.mCSB_container > .__logo) .mCustomScrollBox {
+    padding-bottom: 0;
+}
+
+#sidebar .mCSB_container:has(> .__logo) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+#sidebar .mCSB_container > .__logo {
+    position: static;
+    flex: none;
+    margin-top: auto;
+    margin-bottom: 32px;
+    transform: none !important;
+}

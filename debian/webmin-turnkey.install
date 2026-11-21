@@ -4,3 +4,4 @@ debian/install-turnkey-letsencrypt.pl usr/share/webmin/module-archives/
 branding/*.png usr/share/webmin-turnkey/branding/
 branding/install-webmin-logos usr/share/webmin-turnkey/branding/
 branding/sidebar-logo.css usr/share/webmin-turnkey/branding/
+branding/login-logo.css usr/share/webmin-turnkey/branding/

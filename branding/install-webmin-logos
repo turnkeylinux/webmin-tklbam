@@ -24,3 +24,30 @@ replace_factory_logo() {
 # administrator uploads, and a missing image can be an intentional choice.
 replace_factory_logo logo.png 5fea423c12b3bc0e6633aa45d12c76eb370927c17992debb85ff0f5f193525f0
 replace_factory_logo logo_welcome.png 93c5eac75b4496e4d1e172cbe1968275e32c3d8838e01b973b249767f9178b99
+
+# Authentic loads a single administrator stylesheet. Add the logo rule once
+# and retain any existing rules, including local overrides.
+install_logo_layout() {
+    target=$theme_dir/styles.css
+    [ ! -L "$theme_dir/logo.png" ] && cmp -s "$branding_dir/logo.png" "$theme_dir/logo.png" || return 0
+    [ ! -L "$target" ] || return 0
+    if [ -e "$target" ]; then
+        [ -f "$target" ] || return 0
+        if grep -Fxq '/* TurnKey sidebar logo layout */' "$target"; then
+            return 0
+        fi
+    fi
+
+    temporary=$(mktemp "$theme_dir/.turnkey-style.XXXXXX")
+    if [ -f "$target" ]; then
+        cp --preserve=mode,ownership -- "$target" "$temporary"
+    else
+        chmod 0644 "$temporary"
+    fi
+    printf '\n' >> "$temporary"
+    cat -- "$branding_dir/sidebar-logo.css" >> "$temporary"
+    mv -fT -- "$temporary" "$target"
+    temporary=
+}
+
+install_logo_layout

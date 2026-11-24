@@ -98,8 +98,6 @@ sub show_status {
         print '<p>Daily security update status is unavailable.</p>';
         print '<p>Last successful update: ', e($success), '.</p>' if $success;
     }
-    print '<p>For diagnostic details, run <code style="white-space:nowrap">sudo security-updates --status</code> in a shell.</p>'
-        if $result eq 'failed' || $result eq 'interrupted';
     return $result;
 }
 
@@ -142,5 +140,5 @@ if (is_readonly_mode()) {
     print ui_form_start('index.cgi', 'post'), ui_hidden('action', 'install');
     print '<p><button class="btn btn-primary" type="submit">Install security updates</button></p>', ui_form_end();
 }
-print '<p><a href="logs.cgi">View update logs</a></p>' unless is_readonly_mode();
+print '<p><a href="logs.cgi">View update details and logs</a></p>' unless is_readonly_mode();
 ui_print_footer('/', 'Webmin');

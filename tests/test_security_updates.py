@@ -49,6 +49,7 @@ sub is_readonly_mode { $ENV{READONLY} }
         self.daily_log = self.path / 'daily.log'
         self.manual_log = self.path / 'manual.log'
         log_code = (ROOT / 'security-updates/logs.cgi').read_text()
+        log_code = log_code.replace('/usr/sbin/turnkey-security-updates-status', str(self.status))
         log_code = log_code.replace('/var/lib/turnkey-security-updates/daily.log', str(self.daily_log))
         log_code = log_code.replace('/var/log/inithooks/secupdates.log', str(self.manual_log))
         (self.path / 'logs.cgi').write_text(log_code)
@@ -70,8 +71,8 @@ sub is_readonly_mode { $ENV{READONLY} }
         self.assertIn('Daily update failed', page)
         self.assertIn('could not be refreshed', page)
         self.assertIn('Install security updates', page)
-        self.assertIn('sudo security-updates --status', page)
-        self.assertIn('View update logs', page)
+        self.assertNotIn('sudo', page)
+        self.assertIn('View update details and logs', page)
         running = self.page({'daily': {'result': 'running'}}).stdout
         self.assertIn('update in progress', running)
         self.assertNotIn('Install security updates</button>', running)
@@ -118,12 +119,19 @@ sub is_readonly_mode { $ENV{READONLY} }
     def test_logs_are_escaped_bounded_and_restricted(self):
         self.daily_log.write_text('a' * 70000 + '\n<daily error>\n')
         self.manual_log.write_text('<manual error>\n')
-        env = dict(os.environ, READONLY='')
+        state = {'source': 'manual', 'result': 'failed', 'failure_stage': '<manual failure>',
+                 'last_check': '2026-11-24T03:00:00Z',
+                 'daily': {'result': 'failed', 'failure_stage': 'repository refresh'}}
+        env = dict(os.environ, READONLY='', STATUS=json.dumps(state))
         result = subprocess.run(['perl', '-I', str(self.path), str(self.path / 'logs.cgi')],
                                 env=env, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('&lt;daily error&gt;', result.stdout)
         self.assertIn('&lt;manual error&gt;', result.stdout)
+        self.assertIn('Daily failure stage', result.stdout)
+        self.assertIn('repository refresh', result.stdout)
+        self.assertIn('&lt;manual failure&gt;', result.stdout)
+        self.assertIn('2026-11-24T03:00:00Z', result.stdout)
         self.assertIn('Showing the most recent log output.', result.stdout)
         self.assertLess(len(result.stdout), 2000)
         env['READONLY'] = '1'
@@ -131,6 +139,15 @@ sub is_readonly_mode { $ENV{READONLY} }
                                 env=env, text=True, capture_output=True)
         self.assertNotEqual(denied.returncode, 0)
         self.assertNotIn('daily error', denied.stdout)
+
+    def test_details_remain_available_when_status_is_missing(self):
+        self.daily_log.write_text('Refresh failed\n')
+        self.status.write_text('#!/bin/sh\nexit 1\n')
+        result = subprocess.run(['perl', '-I', str(self.path), str(self.path / 'logs.cgi')],
+                                env=dict(os.environ, READONLY=''), text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Update status is unavailable', result.stdout)
+        self.assertIn('Refresh failed', result.stdout)
 
 
 if __name__ == '__main__':

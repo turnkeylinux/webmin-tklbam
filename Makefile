@@ -1,4 +1,4 @@
-MODULES := tklbam turnkey turnkey-letsencrypt
+MODULES := tklbam turnkey turnkey-letsencrypt security-updates
 TARGETS := $(addsuffix .wbm.gz,$(MODULES))
 
 all: $(TARGETS)

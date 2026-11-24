@@ -1,0 +1,6 @@
+name=security-updates
+desc=Security Updates
+longdesc=Check the daily security update status and install security updates.
+category=system
+version=1.0
+readonly=1

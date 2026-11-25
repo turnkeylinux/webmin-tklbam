@@ -77,7 +77,7 @@ if (!%draft) {
     %draft = ('primary' => shift(@configured) // '', 'additional' => join("\n", @configured),
               'challenge' => $status->{'challenge'} || 'http-01', 'provider' => $status->{'provider'} || '');
 }
-view_page('Free HTTPS certificate');
+view_page('HTTPS certificates');
 print '<div data-certificate-draft-key="', e(turnkey_path('certificate-draft')), '">';
 message('You have permission to view these settings only.', 0) unless manage_allowed();
 
@@ -90,6 +90,8 @@ if ($unavailable) {
         message("This server is using Let's Encrypt staging. Browsers do not trust staging certificates.", 0);
     }
     display_certificate($status);
+    print '<p>Get free HTTPS certificates from Let\'s Encrypt and manage automatic renewal.</p>'
+        unless $status->{'managed'};
     my $job_state = $job->{'state'} || '';
     if ($job_state eq 'running') {
         print '<div id="turnkey-certificate-job" role="status" aria-live="polite" data-endpoint="',
@@ -115,7 +117,7 @@ if ($unavailable) {
                 request_form(\%draft, $status, $draft_retry ? 'restore' : 'server');
             } else {
                 button_link(webmin_path(certificate_route('?step=request')),
-                    $status->{'managed'} ? 'Replace certificate' : 'Get a free HTTPS certificate', 1);
+                    $status->{'managed'} ? 'Replace certificate' : 'Get a certificate', 1);
             }
         }
     }
@@ -186,7 +188,7 @@ sub display_renewal {
 
 sub request_form {
     my ($data, $state, $draft_mode) = @_;
-    print ui_subheading($state->{'managed'} ? 'Replace the certificate' : 'Get a free HTTPS certificate');
+    print ui_subheading($state->{'managed'} ? 'Replace the certificate' : 'Get an HTTPS certificate');
     print ui_form_start(webmin_path(certificate_route()), 'post', undef,
         'id="turnkey-certificate-request" data-draft-mode="' . $draft_mode . '"');
     print hidden('action', 'review');

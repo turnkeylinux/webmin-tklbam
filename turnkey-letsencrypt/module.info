@@ -1,5 +1,5 @@
 name=turnkey-letsencrypt
-desc=Free HTTPS certificate
+desc=HTTPS certificates
 longdesc=Get a free HTTPS certificate and manage automatic renewal.
 category=net
 version=1.0

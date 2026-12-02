@@ -3,12 +3,24 @@ set -e
 
 if [ "$1" = configure ]; then
     cd /usr/share/webmin
-    PERL5LIB=/usr/share/webmin ./install-module.pl module-archives/turnkey.wbm.gz
-    test -f /usr/share/webmin/turnkey/module.info
-    PERL5LIB=/usr/share/webmin perl /usr/share/webmin/module-archives/install-turnkey-letsencrypt.pl
-    test -f /usr/share/webmin/turnkey-letsencrypt/module.info
-    PERL5LIB=/usr/share/webmin perl /usr/share/webmin/module-archives/install-security-updates.pl
-    test -f /usr/share/webmin/security-updates/module.info
+    export PERL5LIB=/usr/share/webmin
+    if [ -n "${2:-}" ]; then
+        ./register-packaged-plugin.pl --preserve-grants turnkey
+    else
+        ./register-packaged-plugin.pl turnkey
+    fi
+    # On upgrades that add a module, copy grants from its existing Webmin
+    # section. Preserve grants for modules that are already configured.
+    if [ -d /etc/webmin/turnkey-letsencrypt ]; then
+        ./register-packaged-plugin.pl --preserve-grants turnkey-letsencrypt
+    else
+        ./register-packaged-plugin.pl --inherit-from turnkey turnkey-letsencrypt
+    fi
+    if [ -d /etc/webmin/security-updates ]; then
+        ./register-packaged-plugin.pl --preserve-grants security-updates
+    else
+        ./register-packaged-plugin.pl --inherit-from software security-updates
+    fi
     /usr/share/webmin-turnkey/branding/install-webmin-logos
 fi
 

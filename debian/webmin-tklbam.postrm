@@ -1,7 +1,21 @@
 #!/bin/sh
-
 set -e
 
-#DEBHELPER#
+case "$1" in
+    abort-upgrade|abort-install|remove|purge)
+        live=/usr/share/webmin/tklbam
+        state=/usr/share/.webmin-tklbam-upgrade
+        if [ -d "$state" ]; then
+            if [ "$(readlink -- "$live")" = "$state/new" ]; then
+                unlink -- "$live"
+            fi
+            if { [ "$1" = abort-upgrade ] || [ "$1" = abort-install ]; } &&
+                { [ -e "$state/old" ] || [ -L "$state/old" ]; }; then
+                mv -T -- "$state/old" "$live"
+            fi
+            rm -rf -- "$state"
+        fi
+        ;;
+esac
 
-rm -rf /usr/share/webmin/tklbam
+#DEBHELPER#

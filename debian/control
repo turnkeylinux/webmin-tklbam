@@ -11,6 +11,7 @@ Architecture: any
 Depends:
  ${misc:Depends},
  webmin,
+ webmin-packaged-plugin-api,
 Pre-Depends:
  perl,
 Description: Webmin module - TKLBAM (Backup and Migration)
@@ -22,6 +23,7 @@ Architecture: all
 Depends:
  ${misc:Depends},
  webmin,
+ webmin-packaged-plugin-api,
  inithooks (>= 2.3.11),
  confconsole (>= 2.2.8)
 Description: Webmin modules - Hub Services and HTTPS certificates

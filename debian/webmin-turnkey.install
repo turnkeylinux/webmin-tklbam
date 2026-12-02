@@ -1,8 +1,6 @@
-turnkey.wbm.gz usr/share/webmin/module-archives/
-turnkey-letsencrypt.wbm.gz usr/share/webmin/module-archives/
-security-updates.wbm.gz usr/share/webmin/module-archives/
-debian/install-turnkey-letsencrypt.pl usr/share/webmin/module-archives/
-debian/install-security-updates.pl usr/share/webmin/module-archives/
+turnkey usr/share/webmin/
+turnkey-letsencrypt usr/share/webmin/
+security-updates usr/share/webmin/
 branding/*.png usr/share/webmin-turnkey/branding/
 branding/install-webmin-logos usr/share/webmin-turnkey/branding/
 branding/sidebar-logo.css usr/share/webmin-turnkey/branding/

@@ -1,8 +1,0 @@
-#!/bin/sh
-set -e
-
-if [ "$1" = remove ] || [ "$1" = purge ]; then
-    rm -rf /usr/share/webmin/turnkey /usr/share/webmin/turnkey-letsencrypt /usr/share/webmin/security-updates
-fi
-
-#DEBHELPER#

@@ -1,7 +1,28 @@
 #!/bin/sh
-
 set -e
 
-(cd /usr/share/webmin && export PERL5LIB=/usr/share/webmin && ./install-module.pl module-archives/tklbam.wbm.gz)
+if [ "$1" = configure ]; then
+    live=/usr/share/webmin/tklbam
+    state=/usr/share/.webmin-tklbam-upgrade
+    if [ -d "$state/new" ]; then
+        if [ "$(readlink -- "$live")" = "$state/new" ]; then
+            unlink -- "$live"
+        fi
+        [ ! -e "$live" ]
+        [ ! -L "$live" ]
+        mv -T -- "$state/new" "$live"
+    fi
+
+    cd /usr/share/webmin
+    export PERL5LIB=/usr/share/webmin
+    if [ -n "${2:-}" ]; then
+        ./register-packaged-plugin.pl --preserve-grants tklbam
+    else
+        ./register-packaged-plugin.pl tklbam
+    fi
+    if [ -d "$state" ]; then
+        rm -rf -- "$state"
+    fi
+fi
 
 #DEBHELPER#
